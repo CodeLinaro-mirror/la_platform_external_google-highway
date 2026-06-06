@@ -25,16 +25,12 @@
 HWY_BEFORE_NAMESPACE();
 namespace hwy {
 namespace HWY_NAMESPACE {
+namespace {
 
 // HWY_IN_RANGE_F2I_CONV_TEST_CONST_ASSERT(condition, msg) checks that condition
-// is true using static_assert if constexpr BitCastScalar is available and
-// Highway is being compiled in C++11 mode.
-//
-// Otherwise, if constexpr BitCastScalar is not available or Highway is being
-// compiled in C++11 mode, HWY_IN_RANGE_F2I_CONV_TEST_CONST_ASSERT(condition,
-// msg) checks that condition is true using a run-time assertion.
-#if (HWY_HAS_BUILTIN(__builtin_bit_cast) || HWY_COMPILER_MSVC >= 1926) && \
-    __cpp_constexpr >= 201304L
+// is true using static_assert if constexpr BitCastScalar is available, and
+// otherwise uses a run-time assertion.
+#if (HWY_HAS_BUILTIN(__builtin_bit_cast) || HWY_COMPILER_MSVC >= 1926)
 #define HWY_IN_RANGE_F2I_CONV_TEST_CONST_ASSERT(condition, msg) \
   static_assert((condition), msg)
 #else
@@ -620,14 +616,15 @@ HWY_NOINLINE void TestAllPromoteInRangeOddEvenFloatToInt() {
 
 #undef HWY_IN_RANGE_F2I_CONV_TEST_CONST_ASSERT
 
+}  // namespace
 // NOLINTNEXTLINE(google-readability-namespace-comments)
 }  // namespace HWY_NAMESPACE
 }  // namespace hwy
 HWY_AFTER_NAMESPACE();
 
 #if HWY_ONCE
-
 namespace hwy {
+namespace {
 HWY_BEFORE_TEST(HwyInRangeFloatToIntConvTest);
 HWY_EXPORT_AND_TEST_P(HwyInRangeFloatToIntConvTest,
                       TestAllConvertInRangeFloatToInt);
@@ -636,6 +633,7 @@ HWY_EXPORT_AND_TEST_P(HwyInRangeFloatToIntConvTest,
 HWY_EXPORT_AND_TEST_P(HwyInRangeFloatToIntConvTest,
                       TestAllPromoteInRangeOddEvenFloatToInt);
 HWY_AFTER_TEST();
+}  // namespace
 }  // namespace hwy
-
-#endif
+HWY_TEST_MAIN();
+#endif  // HWY_ONCE

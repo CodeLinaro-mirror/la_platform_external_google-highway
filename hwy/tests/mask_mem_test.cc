@@ -31,6 +31,7 @@
 HWY_BEFORE_NAMESPACE();
 namespace hwy {
 namespace HWY_NAMESPACE {
+namespace {
 
 struct TestMaskedLoad {
   template <class T, class D>
@@ -332,7 +333,7 @@ class TestStoreMaskBits {
       const auto mask2 = LoadMaskBits(di, actual.get());
       HWY_ASSERT_MASK_EQ(di, mask, mask2);
 
-      memset(expected.get(), 0, expected_num_bytes);
+      ZeroBytes(expected.get(), expected_num_bytes);
       for (size_t i = 0; i < N; ++i) {
         expected[i / 8] =
             static_cast<uint8_t>(expected[i / 8] | (bool_lanes[i] << (i % 8)));
@@ -378,14 +379,15 @@ HWY_NOINLINE void TestAllStoreMaskBits() {
   ForAllTypes(ForPartialVectors<TestStoreMaskBits>());
 }
 
+}  // namespace
 // NOLINTNEXTLINE(google-readability-namespace-comments)
 }  // namespace HWY_NAMESPACE
 }  // namespace hwy
 HWY_AFTER_NAMESPACE();
 
 #if HWY_ONCE
-
 namespace hwy {
+namespace {
 HWY_BEFORE_TEST(HwyMaskMemTest);
 HWY_EXPORT_AND_TEST_P(HwyMaskMemTest, TestAllMaskedLoad);
 HWY_EXPORT_AND_TEST_P(HwyMaskMemTest, TestAllMaskedScatter);
@@ -395,6 +397,7 @@ HWY_EXPORT_AND_TEST_P(HwyMaskMemTest, TestAllGatherIndexN);
 HWY_EXPORT_AND_TEST_P(HwyMaskMemTest, TestAllBlendedStore);
 HWY_EXPORT_AND_TEST_P(HwyMaskMemTest, TestAllStoreMaskBits);
 HWY_AFTER_TEST();
+}  // namespace
 }  // namespace hwy
-
-#endif
+HWY_TEST_MAIN();
+#endif  // HWY_ONCE
