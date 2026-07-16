@@ -22,7 +22,7 @@ concurrency:
 jobs:
   cmake:
     name: Build and test ${{ matrix.name }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-22.04-8core
     strategy:
       matrix:
         include:
@@ -99,11 +99,13 @@ jobs:
             cxx_flags: -ftrapv
             cxx_standard: 20
 
-          - name: GCC-12
+          - name: GCC-12 (C++11)
             extra_deps: g++-12
             c_compiler: gcc-12
             cxx_compiler: g++-12
             cxx_flags: -ftrapv
+            # contrib/ requires C++17
+            extra_cmake_flags: -DHWY_ENABLE_CONTRIB=OFF
             cxx_standard: 11
 
           - name: GCC-12 (C++20)
@@ -124,7 +126,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
+        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
         with:
           egress-policy: audit  # cannot be block - runner does git checkout
 
@@ -143,7 +145,7 @@ jobs:
 
   cmake_ubuntu_2404:
     name: Build and test ${{ matrix.name }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-8core
     strategy:
       matrix:
         include:
@@ -254,7 +256,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
+        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
         with:
           egress-policy: audit  # cannot be block - runner does git checkout
 
@@ -272,10 +274,10 @@ jobs:
           ctest --test-dir out
 
   bazel:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-4core
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
+        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
         with:
           egress-policy: audit  # cannot be block - runner does git checkout
 
@@ -283,8 +285,12 @@ jobs:
 
       - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
 
-      - uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.cache/bazel
           key: bazel-${{ runner.os }}
+
+      - name: Verify Bazel Version
+        run: bazel info release
+
       - run: bazel build //...

@@ -315,7 +315,9 @@ cc_library(
     copts = COPTS,
     textual_hdrs = [
         "hwy/contrib/algo/copy-inl.h",
+        "hwy/contrib/algo/count-inl.h",
         "hwy/contrib/algo/find-inl.h",
+        "hwy/contrib/algo/minmax-inl.h",
         "hwy/contrib/algo/transform-inl.h",
     ],
     deps = [
@@ -417,6 +419,7 @@ cc_library(
     copts = COPTS,
     textual_hdrs = [
         "hwy/contrib/math/math-inl.h",
+        "hwy/contrib/math/fast_math-inl.h",
     ],
     deps = [
         ":hwy",
@@ -474,6 +477,26 @@ cc_binary(
     deps = [
         ":hwy",
         ":nanobenchmark",
+    ],
+)
+
+cc_binary(
+    name = "sum_array_simple",
+    srcs = ["hwy/examples/sum_array_simple.cc"],
+    copts = COPTS,
+    deps = [
+        ":hwy",
+    ],
+)
+
+cc_binary(
+    name = "sum_array_advanced",
+    srcs = ["hwy/examples/sum_array_advanced.cc"],
+    copts = COPTS,
+    deps = [
+        ":hwy",
+        ":nanobenchmark",
+        ":timer",
     ],
 )
 
@@ -590,6 +613,22 @@ HWY_TEST_DEPS = [
     ]
     for subdir, test, extra_deps in HWY_TESTS
 ]
+
+cc_test(
+    name = "math_benchmark",
+    size = "medium",
+    timeout = "long",
+    srcs = ["hwy/contrib/math/math_benchmark.cc"],
+    copts = COPTS + HWY_TEST_COPTS,
+    local_defines = ["HWY_IS_TEST"],
+    tags = [
+        "manual",
+        "notap",
+    ],
+    deps = HWY_TEST_DEPS + [
+        ":math",
+    ],
+)
 
 # For manually building the tests we define here (:all does not work in --config=msvc)
 test_suite(

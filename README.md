@@ -226,6 +226,16 @@ If you have existing code using x86/NEON intrinsics, you may be interested in
 [SIMDe](https://github.com/simd-everywhere/simde), which emulates those
 intrinsics using other platforms' intrinsics or autovectorization.
 
+[xSIMD](https://github.com/xtensor-stack/xsimd) is a header only C++ library.
+It supports Arm, Power, RISC-V, WebAssembly and x86 targets.  Has a high level
+interface, but fewer supported operations.
+
+[NumKong](https://github.com/ashvardanian/NumKong) a SIMD accelerated math C
+library focused on operations such as dot products and mixed precision matrix
+multiplications.  It can be used from C++, Go, Python, Rust, Swift and
+WebAssembly.  Accelerated operations are availble on ARM, LoongArch, Power,
+RISC-V and x86.
+
 ## Installation
 
 This project uses CMake to generate and build. In a Debian-based system you can
@@ -276,7 +286,7 @@ tests on 32-bit x86, including AVX2/3, on GCC 7/8 and Clang 8/11/12. On Ubuntu
 22.04, Clang 11 and 12, but not later versions, require extra compiler flags
 `-m32 -isystem /usr/i686-linux-gnu/include`. Clang 10 and earlier require the
 above plus `-isystem /usr/i686-linux-gnu/include/c++/12/i686-linux-gnu`. See
-#1279.
+[#1279](https://github.com/google/highway/issues/1279).
 
 ## Building highway - Using vcpkg
 
