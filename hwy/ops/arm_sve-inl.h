@@ -34,14 +34,6 @@
 #define HWY_SVE_HAVE_2 0
 #endif
 
-// If 1, both __bf16 and a limited set of *_bf16 SVE intrinsics are available:
-// create/get/set/dup, ld/st, sel, rev, trn, uzp, zip.
-#if HWY_ARM_HAVE_SCALAR_BF16_TYPE && defined(__ARM_FEATURE_SVE_BF16)
-#define HWY_SVE_HAVE_BF16_FEATURE 1
-#else
-#define HWY_SVE_HAVE_BF16_FEATURE 0
-#endif
-
 // HWY_SVE_HAVE_BF16_VEC is defined to 1 if the SVE svbfloat16_t vector type
 // is supported, even if HWY_SVE_HAVE_BF16_FEATURE (= intrinsics) is 0.
 #if HWY_SVE_HAVE_BF16_FEATURE ||                                       \
@@ -4167,8 +4159,16 @@ HWY_API V InterleaveUpperBlocks(D d, V a, V b) {
   const svuint64_t b64 = BitCast(du64, b);
   svuint64_t even = detail::InterleaveEven(a64, b64);  // a0 b0 a2 b2
   svuint64_t odd = detail::InterleaveOdd(a64, b64);    // a1 b1 a3 b3
-  return BitCast(d, detail::ZipUpperSame(even, odd));  // a32 b32
-#endif
+  HWY_IF_CONSTEXPR(detail::IsFull(d)) {
+    return BitCast(d, detail::ZipUpperSame(even, odd));  // a32 b32
+  }
+  // ZipUpperSame assumes full vectors; instead use UpperHalf to honor the
+  // capped/fractional tag.
+  const Half<decltype(du64)> du64h;
+  even = ResizeBitCast(du64, UpperHalf(du64h, even));
+  odd = ResizeBitCast(du64, UpperHalf(du64h, odd));
+  return BitCast(d, detail::ZipLowerSame(even, odd));
+#endif  // HWY_TARGET
 }
 
 // ------------------------------ Reverse
@@ -6477,7 +6477,7 @@ HWY_API svint32_t MulEvenAdd(Simd<int32_t, N, kPow2> dw, svint16_t a,
   (void)dw;
   return svmlalb_s32(c, a, b);
 #else
-  return MulAdd(c, PromoteEvenTo(dw, a), PromoteEvenTo(dw, b));
+  return MulAdd(PromoteEvenTo(dw, a), PromoteEvenTo(dw, b), c);
 #endif  // HWY_SVE_HAVE_2
 }
 
@@ -6488,7 +6488,7 @@ HWY_API svuint32_t MulEvenAdd(Simd<uint32_t, N, kPow2> dw, svuint16_t a,
   (void)dw;
   return svmlalb_u32(c, a, b);
 #else
-  return MulAdd(c, PromoteEvenTo(dw, a), PromoteEvenTo(dw, b));
+  return MulAdd(PromoteEvenTo(dw, a), PromoteEvenTo(dw, b), c);
 #endif  // HWY_SVE_HAVE_2
 }
 
@@ -6499,7 +6499,7 @@ HWY_API svint32_t MulOddAdd(Simd<int32_t, N, kPow2> dw, svint16_t a,
   (void)dw;
   return svmlalt_s32(c, a, b);
 #else
-  return MulAdd(c, PromoteOddTo(dw, a), PromoteOddTo(dw, b));
+  return MulAdd(PromoteOddTo(dw, a), PromoteOddTo(dw, b), c);
 #endif  // HWY_SVE_HAVE_2
 }
 
@@ -6510,7 +6510,7 @@ HWY_API svuint32_t MulOddAdd(Simd<uint32_t, N, kPow2> dw, svuint16_t a,
   (void)dw;
   return svmlalt_u32(c, a, b);
 #else
-  return MulAdd(c, PromoteOddTo(dw, a), PromoteOddTo(dw, b));
+  return MulAdd(PromoteOddTo(dw, a), PromoteOddTo(dw, b), c);
 #endif  // HWY_SVE_HAVE_2
 }
 
